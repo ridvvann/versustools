@@ -1,0 +1,15 @@
+# Dependencies / build output (none required, kept for safety)
+node_modules/
+dist/
+.netlify/
+
+# Environment & secrets
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

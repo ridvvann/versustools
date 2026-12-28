@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GeessiTools — Free Multi-Service Tools Platform</title>
+<meta name="description" content="GeessiTools by Ridvvann Abdi: free AI image generation, background remover, color palettes, QR codes, image tools, text tools and more.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236c5cff'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>G</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<header class="topbar">
+  <button class="brand" id="brandBtn" aria-label="GeessiTools home">
+    <span class="brand-mark">G</span>
+    <span class="brand-text"><strong>GeessiTools</strong><small>Free tools, no sign-up</small></span>
+  </button>
+  <nav class="topnav" aria-label="Main">
+    <button class="nav-link" data-nav="home">All tools</button>
+    <button class="nav-link" data-nav="favorites">★ Favorites</button>
+    <a class="nav-link" href="https://portfolio.geessitech.xyz/" target="_blank" rel="noopener">Portfolio ↗</a>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ DASHBOARD ============ -->
+  <section id="view-home" class="view">
+    <div class="hero">
+      <p class="eyebrow">By Ridvvann Abdi · Full-Stack Web Developer &amp; Certified AI Engineer</p>
+      <h1>Every tool you need.<br><span class="grad">One free platform.</span></h1>
+      <p class="hero-sub">Generate AI images, remove backgrounds, build palettes, compress photos, make QR codes and more — right in your browser. No accounts, no paywalls.</p>
+      <div class="search-wrap">
+        <label class="sr-only" for="searchInput">Search tools</label>
+        <input id="searchInput" type="search" placeholder="Search tools… try “palette”, “qr”, “password”" autocomplete="off">
+      </div>
+      <div class="filters" id="categoryFilters" role="group" aria-label="Filter by category"></div>
+    </div>
+    <div id="toolGrid" class="tool-grid"></div>
+    <p id="noResults" class="empty" hidden>No tools match that search. Try another keyword.</p>
+  </section>
+
+  <!-- ============ TOOL SHELL ============ -->
+  <section id="view-tool" class="view" hidden>
+    <button class="back-btn" id="backBtn">← All tools</button>
+    <div class="tool-head">
+      <div>
+        <h2 id="toolTitle"></h2>
+        <p id="toolDesc" class="tool-desc"></p>
+      </div>
+      <button class="fav-btn" id="toolFavBtn" aria-label="Toggle favorite">☆ Favorite</button>
+    </div>
+
+    <!-- 1. AI Image Generator -->
+    <div class="panel" data-panel="ai-image" hidden>
+      <div class="cols">
+        <div class="card">
+          <label for="aiPrompt">Describe your image</label>
+          <textarea id="aiPrompt" rows="3" placeholder="A futuristic city at sunset, flying cars, cinematic light"></textarea>
+          <label for="aiStyle">Style preset</label>
+          <select id="aiStyle">
+            <option value="">None (raw prompt)</option>
+            <option value=", photorealistic, ultra detailed, 8k photography">Photorealistic</option>
+            <option value=", digital art, vibrant colors, detailed illustration">Digital art</option>
+            <option value=", anime style, studio quality, clean lines">Anime</option>
+            <option value=", 3d render, octane render, soft studio lighting">3D render</option>
+            <option value=", minimal flat illustration, pastel palette, vector style">Flat illustration</option>
+            <option value=", oil painting, classical art, rich texture">Oil painting</option>
+            <option value=", cyberpunk, neon lights, rain, cinematic">Cyberpunk</option>
+            <option value=", logo design, minimal, vector, plain background">Logo</option>
+          </select>
+          <div class="row">
+            <div><label for="aiSize">Size</label>
+              <select id="aiSize">
+                <option value="1024x1024">Square 1024×1024</option>
+                <option value="1280x720">Landscape 1280×720</option>
+                <option value="720x1280">Portrait 720×1280</option>
+                <option value="768x768">Small square 768×768</option>
+              </select></div>
+            <div><label for="aiSeed">Seed</label>
+              <div class="inline"><input id="aiSeed" type="number" min="0" placeholder="Random">
+              <button class="btn ghost" id="aiSeedRandom" type="button" aria-label="Random seed">🎲</button></div></div>
+          </div>
+          <button class="btn primary big" id="aiGenerate">✨ Generate image</button>
+          <p class="hint">Powered by the free Pollinations image API. Generation can take 5–30 seconds.</p>
+        </div>
+        <div class="card">
+          <div class="preview-box" id="aiPreviewBox">
+            <p class="placeholder" id="aiPlaceholder">Your generated image will appear here.</p>
+            <div class="spinner" id="aiSpinner" hidden></div>
+            <img id="aiResult" alt="AI generated result" hidden>
+          </div>
+          <div class="row btns">
+            <button class="btn" id="aiDownload" disabled>⬇ Download</button>
+            <button class="btn ghost" id="aiCopyPrompt">Copy prompt</button>
+          </div>
+          <h3>Recent generations</h3>
+          <div id="aiHistory" class="history-grid"><p class="hint">Nothing yet this session.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Background Remover -->
+    <div class="panel" data-panel="bg-remover" hidden>
+      <div class="cols">
+        <div class="card">
+          <label for="bgFile">Upload an image</label>
+          <input id="bgFile" type="file" accept="image/*">
+          <label for="bgTolerance">Tolerance <span id="bgToleranceVal">32</span></label>
+          <input id="bgTolerance" type="range" min="0" max="120" value="32">
+          <label for="bgFeather">Edge feather <span id="bgFeatherVal">18</span></label>
+          <input id="bgFeather" type="range" min="0" max="80" value="18">
+          <button class="btn primary big" id="bgRemove" disabled>Remove background</button>
+          <p class="hint">Honest note: this runs 100% in your browser with a flood-fill algorithm, so it works best on <strong>solid or simple backgrounds</strong> (product shots, logos, portraits on plain walls). Busy scenes will keep some background.</p>
+        </div>
+        <div class="card">
+          <div class="preview-box checker"><canvas id="bgCanvas" hidden></canvas><p class="placeholder" id="bgPlaceholder">Upload an image to preview it here.</p></div>
+          <div class="row btns"><button class="btn" id="bgDownload" disabled>⬇ Download transparent PNG</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Palette -->
+    <div class="panel" data-panel="palette" hidden>
+      <div class="card">
+        <div class="row between"><h3>Palette generator</h3><span class="hint">Press <kbd>Space</kbd> to generate</span></div>
+        <div id="paletteRow" class="palette-row"></div>
+        <div class="row btns wrap">
+          <button class="btn primary" id="paletteGenerate">🎨 Generate palette</button>
+          <button class="btn" data-copy-palette="hex">Copy HEX list</button>
+          <button class="btn" data-copy-palette="rgb">Copy RGB list</button>
+          <button class="btn" data-copy-palette="css">Copy CSS variables</button>
+          <button class="btn" data-copy-palette="json">Copy JSON</button>
+        </div>
+        <p class="hint">Click a color to copy its HEX. Use 🔒 to lock a color while generating.</p>
+      </div>
+      <div class="card">
+        <h3>Extract palette from an image</h3>
+        <label for="paletteFile">Upload an image</label>
+        <input id="paletteFile" type="file" accept="image/*">
+        <div id="extractedRow" class="palette-row small"></div>
+      </div>
+    </div>
+
+    <!-- 4. Image compressor -->
+    <div class="panel" data-panel="image-tools" hidden>
+      <div class="cols">
+        <div class="card">
+          <label for="imgFile">Upload an image</label>
+          <input id="imgFile" type="file" accept="image/*">
+          <p class="hint" id="imgOriginalInfo">No image loaded.</p>
+          <div class="row">
+            <div><label for="imgFormat">Output format</label>
+              <select id="imgFormat"><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div>
+            <div><label for="imgQuality">Quality <span id="imgQualityVal">80%</span></label>
+              <input id="imgQuality" type="range" min="5" max="100" value="80"></div>
+          </div>
+          <div class="row">
+            <div><label for="imgWidth">Width (px)</label><input id="imgWidth" type="number" min="1"></div>
+            <div><label for="imgHeight">Height (px)</label><input id="imgHeight" type="number" min="1"></div>
+          </div>
+          <label class="check"><input type="checkbox" id="imgKeepRatio" checked> Keep aspect ratio</label>
+          <button class="btn primary big" id="imgProcess" disabled>Compress / convert</button>
+        </div>
+        <div class="card">
+          <div class="preview-box"><img id="imgResult" alt="Processed image preview" hidden><p class="placeholder" id="imgPlaceholder">Processed image preview.</p></div>
+          <p class="hint" id="imgResultInfo"></p>
+          <div class="row btns"><button class="btn" id="imgDownload" disabled>⬇ Download result</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. QR -->
+    <div class="panel" data-panel="qr" hidden>
+      <div class="cols">
+        <div class="card">
+          <label for="qrText">Text or URL</label>
+          <textarea id="qrText" rows="3" placeholder="https://portfolio.geessitech.xyz/">https://portfolio.geessitech.xyz/</textarea>
+          <div class="row">
+            <div><label for="qrSize">Size (px)</label>
+              <select id="qrSize"><option>256</option><option selected>512</option><option>1024</option></select></div>
+            <div><label for="qrColor">QR color</label><input id="qrColor" type="color" value="#111827"></div>
+            <div><label for="qrBg">Background</label><input id="qrBg" type="color" value="#ffffff"></div>
+          </div>
+          <button class="btn primary big" id="qrGenerate">Generate QR code</button>
+        </div>
+        <div class="card center">
+          <div class="preview-box light"><img id="qrResult" alt="Generated QR code" hidden><p class="placeholder dark" id="qrPlaceholder">Your QR code will appear here.</p></div>
+          <div class="row btns"><button class="btn" id="qrDownload" disabled>⬇ Download PNG</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Gradient -->
+    <div class="panel" data-panel="gradient" hidden>
+      <div class="cols">
+        <div class="card">
+          <div id="gradientColors"></div>
+          <div class="row btns">
+            <button class="btn ghost" id="gradientAdd">+ Add color</button>
+            <button class="btn ghost" id="gradientRandom">🎲 Random</button>
+          </div>
+          <label for="gradientAngle">Angle <span id="gradientAngleVal">135°</span></label>
+          <input id="gradientAngle" type="range" min="0" max="360" value="135">
+          <h3>Presets</h3>
+          <div id="gradientPresets" class="preset-row"></div>
+        </div>
+        <div class="card">
+          <div id="gradientPreview" class="gradient-preview"></div>
+          <label for="gradientCss">CSS</label>
+          <textarea id="gradientCss" rows="3" readonly></textarea>
+          <div class="row btns"><button class="btn primary" id="gradientCopy">Copy CSS</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Password -->
+    <div class="panel" data-panel="password" hidden>
+      <div class="card narrow">
+        <label for="pwLength">Length <span id="pwLengthVal">16</span></label>
+        <input id="pwLength" type="range" min="6" max="64" value="16">
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="pwLower" checked> Lowercase a–z</label>
+          <label class="check"><input type="checkbox" id="pwUpper" checked> Uppercase A–Z</label>
+          <label class="check"><input type="checkbox" id="pwDigits" checked> Digits 0–9</label>
+          <label class="check"><input type="checkbox" id="pwSymbols" checked> Symbols !@#$…</label>
+        </div>
+        <div class="inline"><input id="pwOutput" type="text" readonly aria-label="Generated password">
+          <button class="btn" id="pwCopy">Copy</button></div>
+        <div class="strength"><div id="pwStrengthBar"></div></div>
+        <p class="hint" id="pwStrengthText"></p>
+        <button class="btn primary big" id="pwGenerate">🔐 Generate password</button>
+        <p class="hint">Generated locally with your browser's secure random generator. Nothing is stored or sent anywhere.</p>
+      </div>
+    </div>
+
+    <!-- 8. Text tools -->
+    <div class="panel" data-panel="text" hidden>
+      <div class="card">
+        <label for="textInput">Your text</label>
+        <textarea id="textInput" rows="7" placeholder="Paste or type your text here…"></textarea>
+        <div class="stats" id="textStats"></div>
+        <div class="row btns wrap">
+          <button class="btn" data-text-op="upper">UPPERCASE</button>
+          <button class="btn" data-text-op="lower">lowercase</button>
+          <button class="btn" data-text-op="title">Title Case</button>
+          <button class="btn" data-text-op="sentence">Sentence case</button>
+          <button class="btn" data-text-op="slug">Make slug</button>
+          <button class="btn" data-text-op="dedupe">Remove duplicate lines</button>
+          <button class="btn" data-text-op="trim">Trim extra spaces</button>
+          <button class="btn primary" id="textCopy">Copy result</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. JSON -->
+    <div class="panel" data-panel="json" hidden>
+      <div class="card">
+        <label for="jsonInput">JSON input</label>
+        <textarea id="jsonInput" rows="10" spellcheck="false" placeholder='{"name":"GeessiTools","free":true}'></textarea>
+        <p id="jsonStatus" class="status" role="status"></p>
+        <div class="row btns wrap">
+          <button class="btn primary" id="jsonFormat">Format</button>
+          <button class="btn" id="jsonMinify">Minify</button>
+          <button class="btn" id="jsonValidate">Validate only</button>
+          <button class="btn" id="jsonCopy">Copy</button>
+          <button class="btn ghost" id="jsonSample">Load sample</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. Unit converter -->
+    <div class="panel" data-panel="units" hidden>
+      <div class="card narrow">
+        <label for="unitCategory">Category</label>
+        <select id="unitCategory">
+          <option value="length">Length</option><option value="weight">Weight</option>
+          <option value="temperature">Temperature</option><option value="data">Data size</option>
+        </select>
+        <div class="row">
+          <div><label for="unitValue">Value</label><input id="unitValue" type="number" value="1" step="any"></div>
+          <div><label for="unitFrom">From</label><select id="unitFrom"></select></div>
+          <div><label for="unitTo">To</label><select id="unitTo"></select></div>
+        </div>
+        <div class="row btns"><button class="btn ghost" id="unitSwap">⇄ Swap</button></div>
+        <p class="big-result" id="unitResult" role="status"></p>
+      </div>
+    </div>
+
+    <!-- 11. Favicon -->
+    <div class="panel" data-panel="favicon" hidden>
+      <div class="cols">
+        <div class="card">
+          <label for="favText">Letter or emoji</label>
+          <input id="favText" type="text" maxlength="2" value="G">
+          <div class="row">
+            <div><label for="favBg">Background</label><input id="favBg" type="color" value="#6c5cff"></div>
+            <div><label for="favFg">Text color</label><input id="favFg" type="color" value="#ffffff"></div>
+            <div><label for="favShape">Shape</label>
+              <select id="favShape"><option value="rounded">Rounded</option><option value="circle">Circle</option><option value="square">Square</option></select></div>
+          </div>
+          <button class="btn primary big" id="favGenerate">Generate favicon</button>
+        </div>
+        <div class="card center">
+          <canvas id="favCanvas" width="512" height="512" class="fav-preview"></canvas>
+          <div class="row btns">
+            <button class="btn" id="favDownload512">⬇ PNG 512×512</button>
+            <button class="btn" id="favDownload32">⬇ PNG 32×32</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 12. BMI -->
+    <div class="panel" data-panel="bmi" hidden>
+      <div class="card narrow">
+        <div class="row">
+          <div><label for="bmiHeight">Height (cm)</label><input id="bmiHeight" type="number" min="50" max="280" placeholder="175"></div>
+          <div><label for="bmiWeight">Weight (kg)</label><input id="bmiWeight" type="number" min="10" max="500" placeholder="70"></div>
+        </div>
+        <button class="btn primary big" id="bmiCalc">Calculate BMI</button>
+        <p class="big-result" id="bmiResult" role="status"></p>
+        <div class="bmi-scale" aria-hidden="true">
+          <span class="bmi-under">Under</span><span class="bmi-normal">Healthy</span><span class="bmi-over">Over</span><span class="bmi-obese">Obese</span>
+        </div>
+        <p class="hint">BMI is a rough screening measure, not medical advice.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>GeessiTools</strong> — built by <a href="https://portfolio.geessitech.xyz/" target="_blank" rel="noopener">Ridvvann Abdi</a>, Full-Stack Web Developer &amp; Certified AI Engineer.</p>
+  <p class="hint">Most tools run entirely in your browser; your files never leave your device.</p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

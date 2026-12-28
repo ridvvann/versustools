@@ -1,0 +1,16 @@
+# GeessiTools — static site, no build step.
+[build]
+  publish = "."
+  command = ""
+
+# Single-page app: serve index.html for unknown paths (tool views use #hash routing).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
