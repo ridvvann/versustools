@@ -1,4 +1,6 @@
-# ToolVault
+# VersusTools
+
+Every tool you need, versus every paywall.
 
 A free multi-service tools platform — AI image generation, background removal, color palettes, image compression, QR codes and more, all in one dashboard. No sign-up, no paywalls.
 

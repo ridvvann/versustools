@@ -1,4 +1,4 @@
-# ToolVault — static site, no build step.
+# VersusTools — static site, no build step.
 [build]
   publish = "."
   command = ""

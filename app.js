@@ -1,5 +1,5 @@
 "use strict";
-/* ToolVault — by Ridvvann Abdi. Plain JS, no build step. */
+/* VersusTools — by Ridvvann Abdi. Plain JS, no build step. */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -19,11 +19,11 @@ const TOOLS = [
 ];
 const CATEGORIES = ["All", ...new Set(TOOLS.map(t => t.cat)), "★ Favorites"];
 
-let favorites = new Set(JSON.parse(localStorage.getItem("toolvault-favorites") || "[]"));
+let favorites = new Set(JSON.parse(localStorage.getItem("versustools-favorites") || "[]"));
 let activeCategory = "All";
 let currentTool = null;
 
-function saveFavorites() { localStorage.setItem("toolvault-favorites", JSON.stringify([...favorites])); }
+function saveFavorites() { localStorage.setItem("versustools-favorites", JSON.stringify([...favorites])); }
 function toast(msg) {
   const el = $("#toast"); el.textContent = msg; el.classList.add("show");
   clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2600);
@@ -165,7 +165,7 @@ $("#aiDownload").addEventListener("click", async () => {
   try {
     const res = await fetch(aiCurrentUrl);
     if (!res.ok) throw new Error("fetch failed");
-    downloadBlob(await res.blob(), "toolvault-ai-image.jpg");
+    downloadBlob(await res.blob(), "versustools-ai-image.jpg");
   } catch { window.open(aiCurrentUrl, "_blank"); toast("Opened image in a new tab — right-click to save"); }
 });
 
@@ -226,7 +226,7 @@ $("#bgRemove").addEventListener("click", () => {
 });
 $("#bgDownload").addEventListener("click", () => {
   if (!bgDone) return;
-  $("#bgCanvas").toBlob(b => downloadBlob(b, "toolvault-transparent.png"), "image/png");
+  $("#bgCanvas").toBlob(b => downloadBlob(b, "versustools-transparent.png"), "image/png");
 });
 
 /* ---------- 3. Color Palette ---------- */
@@ -365,7 +365,7 @@ $("#imgProcess").addEventListener("click", () => {
     toast("✅ Image processed");
   }, format, Number($("#imgQuality").value) / 100);
 });
-$("#imgDownload").addEventListener("click", () => imgBlob && downloadBlob(imgBlob, "toolvault-image." + imgExt));
+$("#imgDownload").addEventListener("click", () => imgBlob && downloadBlob(imgBlob, "versustools-image." + imgExt));
 
 /* ---------- 5. QR Code Generator ---------- */
 let qrUrl = null;
@@ -385,7 +385,7 @@ $("#qrDownload").addEventListener("click", async () => {
   try {
     const res = await fetch(qrUrl);
     if (!res.ok) throw new Error("fetch failed");
-    downloadBlob(await res.blob(), "toolvault-qr.png");
+    downloadBlob(await res.blob(), "versustools-qr.png");
   } catch { window.open(qrUrl, "_blank"); toast("Opened QR in a new tab — right-click to save"); }
 });
 
@@ -527,7 +527,7 @@ $("#jsonValidate").addEventListener("click", () => { if (parseJson() !== null) t
 $("#jsonCopy").addEventListener("click", () => $("#jsonInput").value.trim() ? copyText($("#jsonInput").value, "JSON copied") : toast("Nothing to copy yet"));
 $("#jsonSample").addEventListener("click", () => {
   $("#jsonInput").value = JSON.stringify({
-    platform: "ToolVault", owner: "Ridvvann Abdi", free: true,
+    platform: "VersusTools", owner: "Ridvvann Abdi", free: true,
     tools: ["AI Image Generator", "Background Remover", "Color Palette"],
     links: { portfolio: "https://portfolio.geessitech.xyz/" },
   }, null, 2);
